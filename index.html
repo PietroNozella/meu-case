@@ -2,19 +2,24 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <meta
-      name="description"
-      content="Hero responsiva com particulas animadas para portfolio pessoal ou landing page simples."
-    />
-    <title>Pietro Nozella — Engenheiro de Software</title>
+    <title>Pietro Nozella — Engenheiro de Software Full-Stack</title>
+    <meta name="description" content="Portfólio de Pietro Nozella, engenheiro de software full-stack. Conheça meus projetos em TypeScript e Python, decisões técnicas e certificados." />
+    <meta property="og:title" content="Pietro Nozella — Engenheiro de Software Full-Stack" />
+    <meta property="og:description" content="Aplicações web e automações em TypeScript e Python. Explore o código e as decisões por trás de SIGEE, Afero e This Moon." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://meu-case.vercel.app/" />
+    <script>
+      const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      let theme = preferred
+      try {
+        const saved = localStorage.getItem('pn-theme')
+        if (saved === 'dark' || saved === 'light') theme = saved
+      } catch {}
+      document.documentElement.dataset.theme = theme
+    </script>
   </head>
   <body>
     <div id="root"></div>

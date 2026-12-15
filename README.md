@@ -6,11 +6,12 @@ Portfólio pessoal de Pietro Nozella, desenvolvido para apresentar projetos, sta
 
 ## O que o projeto apresenta
 
-- seleção de projetos recentes;
-- stack e áreas de atuação;
+- projetos com diagramas, capturas e decisões de engenharia;
+- certificados com prévia e verificação na instituição emissora;
+- tecnologias e áreas de atuação;
 - apresentação profissional;
 - contato direto;
-- navegação responsiva com animações e interações visuais.
+- navegação responsiva com temas claro e escuro e suporte a movimento reduzido.
 
 ## Stack
 
@@ -18,7 +19,7 @@ Portfólio pessoal de Pietro Nozella, desenvolvido para apresentar projetos, sta
 - TypeScript
 - Vite
 - Tailwind CSS
-- Motion, GSAP e OGL
+- SVG, React Icons, Geist e Geist Mono
 
 ## Execução local
 
@@ -41,7 +42,7 @@ npm run preview
 ## Estrutura principal
 
 - `src/components`: componentes visuais e seções do portfólio;
-- `src/content`: textos e dados apresentados na interface;
+- `src/content/projects.ts` e `src/content/credentials.ts`: projetos e credenciais;
 - `public`: imagens e demais recursos estáticos.
 
 

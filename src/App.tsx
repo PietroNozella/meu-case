@@ -1,118 +1,117 @@
 import { useState } from 'react';
-import {
-  VscAccount,
-  VscArchive,
-  VscHome,
-  VscSettingsGear,
-} from 'react-icons/vsc';
-import Dock from './components/Dock';
-import Lightfall from './components/Lightfall';
-import { AboutSection } from './components/AboutSection';
-import { ProjectsGallerySection } from './components/ProjectsGallerySection';
-import { TechStackSection } from './components/TechStackSection';
-import { ContactCard } from './components/ContactCard';
-import { heroContent } from './content/hero';
+import { FiArrowDown, FiArrowUp, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
+import { PiCertificate } from 'react-icons/pi';
+import { Blueprint, Monogram } from './components/Blueprint';
+import { External, Preview } from './components/Preview';
+import { Projects } from './components/Projects';
+import { credentials } from './content/credentials';
+import { github } from './content/projects';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 
-const lightfallColors = ['#FFFFFF', '#D4D4D8', '#71717A'];
+function Header() {
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
 
-const scrollToSection = (sectionId: string) => () => {
-  document.getElementById(sectionId)?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start',
-  });
-};
-
-function App() {
-  const [isContactOpen, setIsContactOpen] = useState(false);
-
-  const dockItems = [
-    {
-      icon: <VscHome size={18} />,
-      label: 'Home',
-      onClick: scrollToSection('home'),
-    },
-    {
-      icon: <VscArchive size={18} />,
-      label: 'Projetos',
-      onClick: scrollToSection('projects'),
-    },
-    {
-      icon: <VscAccount size={18} />,
-      label: 'Sobre',
-      onClick: scrollToSection('about'),
-    },
-    {
-      icon: <VscSettingsGear size={18} />,
-      label: 'Contato',
-      onClick: () => setIsContactOpen(true),
-    },
-  ];
+  function toggleTheme() {
+    const next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    setDark(!dark);
+    try {
+      localStorage.setItem('pn-theme', next);
+    } catch {
+      // A troca continua disponível quando o navegador bloqueia o armazenamento.
+    }
+  }
 
   return (
-    <main>
-      <section
-        id="home"
-        className="relative min-h-screen overflow-hidden bg-zinc-950 text-white"
-      >
-        <Lightfall
-          className="absolute inset-0 pointer-events-none"
-          colors={lightfallColors}
-          backgroundColor="#09090B"
-          speed={0.5}
-          streakCount={2}
-          streakWidth={1}
-          streakLength={1}
-          glow={0.85}
-          density={0.6}
-          twinkle={1}
-          zoom={3}
-          backgroundGlow={0.25}
-          opacity={0.9}
-          mouseInteraction={false}
-          mouseStrength={0.5}
-          mouseRadius={1}
-          dpr={1}
-        />
-
-        <div className="absolute inset-0 bg-zinc-950/55" aria-hidden="true" />
-        <div
-          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-zinc-950 to-transparent"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 pb-36 pt-20 text-center sm:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-5 text-sm font-medium text-cyan-200 sm:text-base">
-              {heroContent.eyebrow}
-            </p>
-
-            <h1 className="mx-auto text-balance text-4xl font-semibold leading-tight text-white sm:text-6xl">
-              {heroContent.title}
-            </h1>
-
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-zinc-300 sm:text-lg">
-              {heroContent.description}
-            </p>
-          </div>
-        </div>
-
-        <Dock
-          items={dockItems}
-          panelHeight={68}
-          baseItemSize={50}
-          magnification={70}
-        />
-      </section>
-
-      <ProjectsGallerySection />
-      <TechStackSection />
-      <AboutSection />
-      <ContactCard
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-      />
-    </main>
+    <header id="inicio" onKeyDown={event => {
+      if (event.key === 'Escape') setOpen(false);
+    }}>
+      <a href="#inicio" aria-label="Pietro Nozella · Início" onClick={() => setOpen(false)}><Monogram/></a>
+      <button className="icon theme" onClick={toggleTheme} aria-label={dark ? 'Ativar tema claro' : 'Ativar tema escuro'}>
+        {dark ? <FiSun/> : <FiMoon/>}
+      </button>
+      <button className="icon menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open}
+        aria-controls="nav" onClick={() => setOpen(!open)}>{open ? <FiX/> : <FiMenu/>}</button>
+      <nav id="nav" aria-label="Principal" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
+        <a href="#projetos">Projetos</a>
+        <a href="#certificados">Certificados</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#contato">Contato <FiArrowDown aria-hidden="true"/></a>
+      </nav>
+    </header>
   );
 }
 
-export default App;
+const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+function Credentials() {
+  return (
+    <section id="certificados">
+      <h2><span>02 /</span> Certificados</h2>
+      {credentials.map(item => (
+        <article className="credential" key={item.verify}>
+          <Preview title={item.name} src={item.image} verify={item.verify}>
+            <PiCertificate aria-hidden="true"/><strong>{item.name}</strong>
+          </Preview>
+          <p>{item.issuer}</p>
+          <time dateTime={item.issued}>{dateFormat.format(new Date(item.issued))}</time>
+          <External href={item.verify} label={'Verificar ' + item.name}>Verificar</External>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+const stack = ['TypeScript', 'JavaScript', 'Python', 'React', 'Next.js', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Supabase', 'Docker', 'Vercel'];
+
+function About() {
+  return (
+    <section id="sobre">
+      <h2><span>03 /</span> Sobre mim</h2>
+      <div className="about">
+        <div className="portrait"><img src="/about/profile.png" loading="lazy" alt="Pietro Nozella"/></div>
+        <div>
+          <p>Sou Pietro, engenheiro de software full-stack. Trabalho na interface, nas APIs e no banco de dados das aplicações que desenvolvo.</p>
+          <p>Gosto de investigar o que acontece quando duas pessoas alteram o mesmo registro ou uma API entrega só parte dos dados. É aí que decido o que o sistema precisa testar e o que a interface precisa explicar.</p>
+          <h3>Tecnologias</h3>
+          <div className="badges">{stack.map(tech => <span key={tech}>{tech}</span>)}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Header/>
+      <main>
+        <div className="hero">
+          <div>
+            <h1>Pietro Nozella</h1>
+            <p className="role">Engenheiro de software full-stack</p>
+            <p>Desenvolvo aplicações web e automações com TypeScript e Python.</p>
+            <div className="hero-links">
+              <a className="primary" href="#projetos">Ver projetos <FiArrowDown aria-hidden="true"/></a>
+              <External href={github}>GitHub</External>
+            </div>
+          </div>
+          <Blueprint variant="hero"/>
+        </div>
+        <Projects/>
+        <Credentials/>
+        <About/>
+      </main>
+      <footer id="contato">
+        <h2><span>04 /</span> Contato</h2>
+        <div className="contact">
+          <a href="mailto:nozellasoneto@gmail.com">nozellasoneto@gmail.com</a>
+          <External href={github}>GitHub</External>
+          <a href="#inicio" className="back">Voltar ao topo <FiArrowUp aria-hidden="true"/></a>
+        </div>
+      </footer>
+    </>
+  );
+}
