@@ -11,8 +11,8 @@ export const projects = [
     url: github + '/SIGEE/blob/416306c79f18a717572d01d2d93081b08885dc04/reservas/test_concorrencia.py#L69-L135',
     question: 'E se dois professores reservarem o mesmo equipamento ao mesmo tempo?',
     answer: 'Desenvolvi o SIGEE em dupla. Escrevi um teste que simula dois pedidos para o mesmo horário e verifica se apenas um é aceito. Também implementei o encerramento de reservas em situações de emergência.',
-    image: 'sigee.jpg',
-    caption: 'SIGEE · Tela de acesso ao sistema escolar',
+    image: 'sigee-apresentacao.png',
+    caption: 'SIGEE · Controle de equipamentos, reservas e uso em sala de aula',
   },
   {
     id: 'afero',
@@ -49,8 +49,13 @@ export const otherProjects = [
 ];
 
 export const interfaces = [
-  ['SP Security', 'spsecurity-hero'],
-  ['Altivuz', 'altivuz-lp'],
-  ['Souza Clima', 'lp-souzaclima'],
-  ['Dashboard financeiro', 'dashboard-financeiro'],
-];
+  ['Meu Treino', 'meu-treino', 'Organização e registro de treinos'],
+  ['Cães · Guia de Raças', 'guia-de-racas', 'Guia ilustrado com filtros por porte'],
+  ['SP Security', 'spsecurity-hero', 'Segurança patrimonial'],
+  ['Liv Passeios', 'liv-passeios', 'Serviço de passeios para cães'],
+  ['SIGEE', 'sigee-apresentacao', 'Gestão de equipamentos escolares'],
+  ['ENEM Treino', 'enem-treino', 'Questões por matéria e simulados'],
+  ['Altivuz', 'altivuz-lp', 'Apresentação institucional'],
+  ['Souza Clima', 'lp-souzaclima', 'Climatização'],
+  ['Dashboard financeiro', 'dashboard-financeiro', 'Visão geral das finanças'],
+] as const;

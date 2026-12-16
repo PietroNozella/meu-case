@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FiArrowDown, FiArrowUp, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { PiCertificate } from 'react-icons/pi';
-import { Blueprint, Monogram } from './components/Blueprint';
+import { Monogram } from './components/Blueprint';
+import { Lightfield, Showcase } from './components/Showcase';
 import { External, Preview } from './components/Preview';
 import { Projects } from './components/Projects';
 import { credentials } from './content/credentials';
@@ -36,6 +37,7 @@ function Header() {
         aria-controls="nav" onClick={() => setOpen(!open)}>{open ? <FiX/> : <FiMenu/>}</button>
       <nav id="nav" aria-label="Principal" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         <a href="#projetos">Projetos</a>
+        <a href="#interfaces">Interfaces</a>
         <a href="#certificados">Certificados</a>
         <a href="#sobre">Sobre</a>
         <a href="#contato">Contato <FiArrowDown aria-hidden="true"/></a>
@@ -49,14 +51,19 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'sh
 function Credentials() {
   return (
     <section id="certificados">
-      <h2><span>02 /</span> Certificados</h2>
+      <h2><span>03 /</span> Certificados</h2>
       {credentials.map(item => (
         <article className="credential" key={item.verify}>
           <Preview title={item.name} src={item.image} verify={item.verify}>
             <PiCertificate aria-hidden="true"/><strong>{item.name}</strong>
           </Preview>
           <p>{item.issuer}</p>
-          <time dateTime={item.issued}>{dateFormat.format(new Date(item.issued))}</time>
+            <div className="credential-dates">
+              <time dateTime={item.issued}>{dateFormat.format(new Date(item.issued))}</time>
+              {item.expires && (
+                <small>Validade até <time dateTime={item.expires}>{new Date(item.expires).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</time></small>
+              )}
+            </div>
           <External href={item.verify} label={'Verificar ' + item.name}>Verificar</External>
         </article>
       ))}
@@ -69,9 +76,9 @@ const stack = ['TypeScript', 'JavaScript', 'Python', 'React', 'Next.js', 'Tailwi
 function About() {
   return (
     <section id="sobre">
-      <h2><span>03 /</span> Sobre mim</h2>
+      <h2><span>04 /</span> Sobre mim</h2>
       <div className="about">
-        <div className="portrait"><img src="/about/profile.png" loading="lazy" alt="Pietro Nozella"/></div>
+        <img className="portrait" src="/about/profile.png" width="400" height="400" loading="lazy" alt="Pietro Nozella"/>
         <div>
           <p>Sou Pietro, engenheiro de software full-stack. Trabalho na interface, nas APIs e no banco de dados das aplicações que desenvolvo.</p>
           <p>Gosto de investigar o que acontece quando duas pessoas alteram o mesmo registro ou uma API entrega só parte dos dados. É aí que decido o que o sistema precisa testar e o que a interface precisa explicar.</p>
@@ -98,14 +105,15 @@ export default function App() {
               <External href={github}>GitHub</External>
             </div>
           </div>
-          <Blueprint variant="hero"/>
+          <Lightfield/>
         </div>
         <Projects/>
+        <Showcase/>
         <Credentials/>
         <About/>
       </main>
       <footer id="contato">
-        <h2><span>04 /</span> Contato</h2>
+        <h2><span>05 /</span> Contato</h2>
         <div className="contact">
           <a href="mailto:nozellasoneto@gmail.com">nozellasoneto@gmail.com</a>
           <External href={github}>GitHub</External>

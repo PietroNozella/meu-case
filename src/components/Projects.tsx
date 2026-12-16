@@ -1,5 +1,5 @@
 import { FiChevronDown, FiPlus } from 'react-icons/fi';
-import { github, interfaces, otherProjects, projects } from '../content/projects';
+import { github, otherProjects, projects } from '../content/projects';
 import { Blueprint } from './Blueprint';
 import { External, Preview } from './Preview';
 
@@ -34,18 +34,10 @@ export function Projects() {
         </article>
       ))}
       <details className="more">
-        <summary>Outros projetos e interfaces <FiPlus/></summary>
+        <summary>Outros projetos <FiPlus/></summary>
         <div className="extra-projects">
           {otherProjects.map(([name, summary, repo]) => (
             <div key={repo}><External href={github + '/' + repo}>{name}</External><p>{summary}</p></div>
-          ))}
-        </div>
-        <div className="gallery">
-          {interfaces.map(([name, image]) => (
-            <Preview key={image} title={name} src={'/projects/' + image + '.png'}>
-              <img src={'/projects/' + image + '.png'} loading="lazy" alt=""/>
-              {name}
-            </Preview>
           ))}
         </div>
       </details>

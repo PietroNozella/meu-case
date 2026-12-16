@@ -1,5 +1,13 @@
 export const credentials = [
   {
+    name: 'AI Foundations',
+    issuer: 'OpenAI Academy',
+    issued: '2026-12-15',
+    expires: '2027-06-15',
+    image: '/credenciais/ai-foundations.png',
+    verify: 'https://www.credential.net/d054a230-0cb1-426c-aa98-c3d9a05f7f4d',
+  },
+  {
     name: 'Claude Code 101',
     issuer: 'Claude Academy',
     issued: '2026-12-15',
