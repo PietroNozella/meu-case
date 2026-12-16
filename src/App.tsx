@@ -1,19 +1,128 @@
-import { useState } from 'react';
-import { FiArrowDown, FiArrowUp, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
+import { useEffect, useRef, useState } from 'react';
+import { FiBox, FiLayers, FiMail, FiMoon, FiPause, FiPlay, FiSun, FiUser, FiX } from 'react-icons/fi';
 import { PiCertificate } from 'react-icons/pi';
 import { Monogram } from './components/Blueprint';
-import { Lightfield, Showcase } from './components/Showcase';
-import { External, Preview } from './components/Preview';
+import { Showcase } from './components/Showcase';
 import { Projects } from './components/Projects';
-import { credentials } from './content/credentials';
-import { github } from './content/projects';
+import { About, Contact, Credentials } from './components/Profile';
+import { mountOrbit } from './orbit';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 
-function Header() {
-  const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
+const sections = [
+  {
+    id: 'sobre',
+    title: 'Sobre mim',
+    position: 'about',
+    hint: 'Aplicações web e automações com TypeScript e Python',
+    Icon: FiUser,
+    View: About,
+  },
+  {
+    id: 'projetos',
+    title: 'Projetos',
+    position: 'projects',
+    hint: 'Sistemas, decisões técnicas e código no GitHub',
+    Icon: FiBox,
+    View: Projects,
+  },
+  {
+    id: 'certificados',
+    title: 'Certificados',
+    position: 'certificates lower',
+    hint: 'OpenAI Academy e Claude Academy',
+    Icon: PiCertificate,
+    View: Credentials,
+  },
+  {
+    id: 'interfaces',
+    title: 'Interfaces',
+    position: 'gallery lower',
+    hint: 'De aplicativos a painéis de gestão',
+    Icon: FiLayers,
+    View: Showcase,
+  },
+  {
+    id: 'contato',
+    title: 'Contato',
+    position: 'contact lower',
+    hint: 'E-mail e GitHub',
+    Icon: FiMail,
+    View: Contact,
+  },
+];
 
+function currentSection() {
+  return sections.find((section) => location.hash === '#' + section.id);
+}
+
+export default function App() {
+  const [active, setActive] = useState(currentSection);
+  const [closing, setClosing] = useState(false);
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
+  const [paused, setPaused] = useState(false);
+  const [hot, setHot] = useState(-1);
+  const stage = useRef<HTMLElement>(null);
+  const orbit = useRef<ReturnType<typeof mountOrbit> | null>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const scene = mountOrbit(stage.current!);
+    orbit.current = scene;
+    return () => scene.dispose();
+  }, []);
+  useEffect(() => {
+    orbit.current?.update({ dark, paused, hot, covered: Boolean(active) });
+  }, [dark, paused, hot, active]);
+
+  useEffect(() => {
+    const dialog = panel.current!;
+    let timer: number;
+    function navigate() {
+      clearTimeout(timer);
+      const section = currentSection();
+      dialog.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+      setClosing(false);
+      setHot(-1);
+      if (section) {
+        setActive(section);
+        return;
+      }
+      if (!dialog.open) return;
+      function finish() {
+        dialog.close();
+        setActive(undefined);
+        stage.current?.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({ preventScroll: true });
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+      else {
+        setClosing(true);
+        timer = window.setTimeout(finish, 290);
+      }
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('hashchange', navigate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
+    const dialog = panel.current!;
+    const source = stage.current!.querySelector('[aria-current] .disc')!.getBoundingClientRect();
+    if (!dialog.open) dialog.showModal();
+    const box = dialog.getBoundingClientRect();
+    dialog.style.setProperty(
+      '--origin',
+      source.left + source.width / 2 - box.left + 'px ' + (source.top + source.height / 2 - box.top) + 'px',
+    );
+    dialog.querySelector<HTMLButtonElement>('.close')!.focus({ preventScroll: true });
+  }, [active]);
+
+  function dismiss() {
+    location.replace('#inicio');
+  }
   function toggleTheme() {
     const next = dark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
@@ -21,105 +130,115 @@ function Header() {
     try {
       localStorage.setItem('pn-theme', next);
     } catch {
-      // A troca continua disponível quando o navegador bloqueia o armazenamento.
+      /* O tema continua disponível sem armazenamento. */
     }
   }
-
-  return (
-    <header id="inicio" onKeyDown={event => {
-      if (event.key === 'Escape') setOpen(false);
-    }}>
-      <a href="#inicio" aria-label="Pietro Nozella · Início" onClick={() => setOpen(false)}><Monogram/></a>
-      <button className="icon theme" onClick={toggleTheme} aria-label={dark ? 'Ativar tema claro' : 'Ativar tema escuro'}>
-        {dark ? <FiSun/> : <FiMoon/>}
-      </button>
-      <button className="icon menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open}
-        aria-controls="nav" onClick={() => setOpen(!open)}>{open ? <FiX/> : <FiMenu/>}</button>
-      <nav id="nav" aria-label="Principal" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-        <a href="#projetos">Projetos</a>
-        <a href="#interfaces">Interfaces</a>
-        <a href="#certificados">Certificados</a>
-        <a href="#sobre">Sobre</a>
-        <a href="#contato">Contato <FiArrowDown aria-hidden="true"/></a>
-      </nav>
-    </header>
+  const themeButton = (
+    <button
+      className="icon theme"
+      onClick={toggleTheme}
+      aria-label={dark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+    >
+      {dark ? <FiSun /> : <FiMoon />}
+    </button>
   );
-}
-
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
-function Credentials() {
-  return (
-    <section id="certificados">
-      <h2><span>03 /</span> Certificados</h2>
-      {credentials.map(item => (
-        <article className="credential" key={item.verify}>
-          <Preview title={item.name} src={item.image} verify={item.verify}>
-            <PiCertificate aria-hidden="true"/><strong>{item.name}</strong>
-          </Preview>
-          <p>{item.issuer}</p>
-            <div className="credential-dates">
-              <time dateTime={item.issued}>{dateFormat.format(new Date(item.issued))}</time>
-              {item.expires && (
-                <small>Validade até <time dateTime={item.expires}>{new Date(item.expires).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</time></small>
-              )}
-            </div>
-          <External href={item.verify} label={'Verificar ' + item.name}>Verificar</External>
-        </article>
-      ))}
-    </section>
-  );
-}
-
-const stack = ['TypeScript', 'JavaScript', 'Python', 'React', 'Next.js', 'Tailwind CSS', 'Django', 'PostgreSQL', 'Supabase', 'Docker', 'Vercel'];
-
-function About() {
-  return (
-    <section id="sobre">
-      <h2><span>04 /</span> Sobre mim</h2>
-      <div className="about">
-        <img className="portrait" src="/about/profile.png" width="400" height="400" loading="lazy" alt="Pietro Nozella"/>
-        <div>
-          <p>Sou Pietro, engenheiro de software full-stack. Trabalho na interface, nas APIs e no banco de dados das aplicações que desenvolvo.</p>
-          <p>Gosto de investigar o que acontece quando duas pessoas alteram o mesmo registro ou uma API entrega só parte dos dados. É aí que decido o que o sistema precisa testar e o que a interface precisa explicar.</p>
-          <h3>Tecnologias</h3>
-          <div className="badges">{stack.map(tech => <span key={tech}>{tech}</span>)}</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default function App() {
   return (
     <>
-      <Header/>
-      <main>
-        <div className="hero">
-          <div>
-            <h1>Pietro Nozella</h1>
-            <p className="role">Engenheiro de software full-stack</p>
-            <p>Desenvolvo aplicações web e automações com TypeScript e Python.</p>
-            <div className="hero-links">
-              <a className="primary" href="#projetos">Ver projetos <FiArrowDown aria-hidden="true"/></a>
-              <External href={github}>GitHub</External>
-            </div>
-          </div>
-          <Lightfield/>
-        </div>
-        <Projects/>
-        <Showcase/>
-        <Credentials/>
-        <About/>
+      <main
+        id="inicio"
+        ref={stage}
+        className={'stage' + (paused ? ' paused' : '') + (active ? ' covered' : '')}
+      >
+        <svg className="wires" aria-hidden="true">
+          {sections.map(({ id }, i) => (
+            <path key={id} className={hot === i ? 'lit' : ''} />
+          ))}
+        </svg>
+        <button
+          className="core"
+          aria-label="Repetir animação da esfera PN"
+          onClick={() => {
+            setPaused(false);
+            orbit.current?.replay();
+          }}
+        >
+          <canvas aria-hidden="true" />
+          <span className="pn">
+            <Monogram />
+          </span>
+          <span className="replay">Rever animação</span>
+        </button>
+        <header>
+          <h1>
+            <span>Pietro</span>{' '}<span>Nozella</span>
+          </h1>
+          <p>Engenheiro de Software</p>
+        </header>
+        <nav aria-label="Portfólio">
+          {sections.map(({ id, position, title, hint }, i) => (
+            <a
+              key={id}
+              href={'#' + id}
+              className={'orb ' + position + (hot === i ? ' active' : '')}
+              aria-current={active?.id === id ? 'page' : undefined}
+              aria-haspopup="dialog"
+              aria-label={title}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setHot(i);
+              }}
+              onPointerLeave={() => setHot(-1)}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) setHot(i);
+              }}
+              onBlur={() => setHot(-1)}
+            >
+              <span className="disc">
+                <canvas aria-hidden="true" />
+              </span>
+              <span className="label">{title}</span>
+              <span className="tip">{hint}</span>
+            </a>
+          ))}
+        </nav>
+        {themeButton}
+        <button
+          className="pause"
+          aria-label={paused ? 'Retomar animações' : 'Pausar animações'}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <FiPlay /> : <FiPause />}
+        </button>
       </main>
-      <footer id="contato">
-        <h2><span>05 /</span> Contato</h2>
-        <div className="contact">
-          <a href="mailto:nozellasoneto@gmail.com">nozellasoneto@gmail.com</a>
-          <External href={github}>GitHub</External>
-          <a href="#inicio" className="back">Voltar ao topo <FiArrowUp aria-hidden="true"/></a>
-        </div>
-      </footer>
+      <dialog
+        ref={panel}
+        className={'sheet ' + (active?.id || '') + (closing ? ' closing' : '')}
+        aria-labelledby="panel-title"
+        onCancel={(e) => {
+          if (e.target === e.currentTarget) {
+            e.preventDefault();
+            dismiss();
+          }
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dismiss();
+        }}
+      >
+        {active && (
+          <div className="panel" key={active.id}>
+            <div className="bar">
+              <h2 id="panel-title">
+                <active.Icon aria-hidden="true" />
+                {active.title}
+              </h2>
+              {themeButton}
+              <button className="icon close" aria-label={'Fechar ' + active.title} onClick={dismiss}>
+                <FiX />
+              </button>
+            </div>
+            <active.View />
+          </div>
+        )}
+      </dialog>
     </>
   );
 }
